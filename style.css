@@ -1,0 +1,90 @@
+/* Folio design tokens */
+:root {
+  --desk: #E3D5BF;      /* warm parchment background */
+  --desk-dot: #C2AE8F;  /* dot pattern */
+  --paper: #FAFAF6;     /* windows and buttons */
+  --ink: #16171A;       /* text, lines, shadows */
+  --accent: #2B38C9;    /* ultramarine */
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-system: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--desk);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The desktop wallpaper: parchment with a fine dot grid */
+.desk {
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--desk-dot) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* Home page */
+.home {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 64px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+}
+
+.intro {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(22px, 2.4vw + 10px, 30px);
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The window-style button with a hard offset shadow */
+.open-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 28px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  font-family: var(--font-system);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+
+/* Pressing the button pushes it down into its shadow */
+.open-button:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.open-button:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.open-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-button { transition: none; }
+}
