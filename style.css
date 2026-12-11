@@ -295,3 +295,42 @@ a.item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .explorer-stage .window { height: min(460px, 100%); }
 .explorer-stage .window-body { grid-template-rows: minmax(0, 1fr); min-height: 0; }
 .explorer-stage .sidebar, .explorer-stage .icons { overflow-y: auto; min-height: 0; }
+
+/* View switch: icons / list */
+.viewtoggle { display: flex; margin-left: 4px; margin-right: 10px; }
+.viewtoggle button {
+  width: 30px; height: 28px; display: grid; place-items: center; padding: 0;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink); cursor: pointer;
+}
+.viewtoggle button + button { margin-left: -1px; }
+.viewtoggle button svg { width: 14px; height: 14px; fill: currentColor; stroke: currentColor; stroke-width: 1.5; }
+.viewtoggle button:first-child svg { stroke: none; }
+.viewtoggle button:last-child svg { fill: none; }
+.viewtoggle button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.viewtoggle button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; position: relative; }
+
+/* List view: Name and Size */
+.filelist { padding: 0; }
+.filelist th.size, .filelist td.size { text-align: right; width: 140px; }
+.filelist .nm { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-weight: 500; }
+.filelist .folder { width: 26px; height: 22px; flex: none; }
+.filelist .folder .body, .filelist .doc .fold { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.filelist tr.row-link { cursor: pointer; }
+.filelist tr.row-link:hover, .filelist tr.row-link:focus-within { background: var(--accent); color: #fff; }
+.filelist tr.row-link:hover td, .filelist tr.row-link:focus-within td { color: #fff; }
+.filelist tr.row-link:hover .body, .filelist tr.row-link:focus-within .body { fill: var(--accent); stroke: #fff; }
+.filelist tr.row-link .nm:focus-visible { outline: none; }
+.filelist tbody tr + tr th, .filelist tbody tr + tr td { border-top: 1px solid #E4E2DA; }
+[hidden] { display: none !important; }
+
+/* File-type icons */
+.folder .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.folder .ln.heavy { stroke-width: 4; }
+.filelist .folder * { vector-effect: non-scaling-stroke; }
+.filelist .folder .ln { stroke-width: 1.5; }
+.filelist .folder .ln.heavy { stroke-width: 2.5; }
+.filelist th.type, .filelist td.type { width: 110px; }
+.filelist td.type { color: var(--muted); }
+.filelist tr.row-link:hover td.type, .filelist tr.row-link:focus-within td.type { color: #fff; }
+
+.folder .dot { fill: var(--ink); stroke: none; }
