@@ -57,6 +57,26 @@
           </div>
           <p class="empty" id="empty" hidden>This folder is empty.</p>
         </div>
+
+        <article class="viewer" id="viewer" hidden>
+          <figure class="art-frame">
+            <img id="art-img" alt="" hidden>
+            <div class="art-placeholder" id="art-ph">Image goes here</div>
+          </figure>
+          <div class="art-text">
+            <h2 id="art-title"></h2>
+            <p id="art-body"></p>
+          </div>
+        </article>
+
+        <article class="reader" id="reader" hidden>
+          <div class="reader-col">
+            <p class="reader-meta" id="rd-meta"></p>
+            <h2 id="rd-title"></h2>
+            <div class="reader-body" id="rd-body"></div>
+            <nav class="reader-nav" id="rd-nav" aria-label="More in this folder"></nav>
+          </div>
+        </article>
       </div>
 
       <footer class="statusbar">
@@ -83,12 +103,26 @@
         { name: 'Post one', file: true, type: 'essay', size: '4 min read' }, { name: 'Post two', file: true, type: 'essay', size: '8 min read' } ] },
       { name: 'Writing', slug: 'writing', children: [
         { name: 'Essays', slug: 'essays', children: [
-          { name: 'Sample essay', file: true, type: 'essay', size: '7 min read' }, { name: 'Another essay', file: true, type: 'essay', size: '12 min read' } ] },
+          { name: 'Sample essay', slug: 'sample-essay', file: true, type: 'essay', size: '7 min read', read: true,
+            body: ['This is where the first paragraph of the essay goes. Each string in this list becomes one paragraph, so write the way you normally would and split it where you would press Return.{{This is a footnote. Wherever you write a double-brace note, it becomes a numbered note that sits in the margin beside its paragraph.}}',
+                   'A second paragraph, so you can see the spacing. The column is kept narrow on purpose, because shorter lines are easier to read for a long stretch.'] },
+          { name: 'Another essay', slug: 'another-essay', file: true, type: 'essay', size: '12 min read', read: true,
+            body: ['Placeholder text for another essay. Replace it with the real thing when you are ready.'] } ] },
         { name: 'Short stories', slug: 'short-stories', children: [
-          { name: 'Sample story', file: true, type: 'essay', size: '4 min read' } ] } ] },
+          { name: 'Sample story', slug: 'sample-story', file: true, type: 'essay', size: '4 min read', read: true,
+            body: ['Placeholder text for a short story. Replace it with the real thing when you are ready.'] } ] } ] },
       { name: 'Art', slug: 'art', children: [
-        { name: 'Piece one', file: true, type: 'picture', size: '1 image' }, { name: 'Piece two', file: true, type: 'picture', size: '1 image' } ] },
-      { name: 'Read me', file: true, type: 'text', size: '1 min read' }
+        { name: 'Piece one', slug: 'piece-one', file: true, type: 'picture', size: '1 image',
+          image: '', alt: 'Describe the picture for screen readers',
+          text: 'A short paragraph about what this piece means to you goes here. It sits beside the picture, so a few sentences read best.' },
+        { name: 'Piece two', slug: 'piece-two', file: true, type: 'picture', size: '1 image',
+          image: '', alt: 'Describe the picture for screen readers',
+          text: 'Another placeholder paragraph. Replace this with the story of why you collected this piece.' } ] },
+      { name: 'readme', slug: 'readme', file: true, type: 'text', size: '1 min read', read: true,
+        body: ['Welcome. This is a plain text file, the simplest kind of page here.',
+               'Use it for short notes: what this site is, how it is organized, or how to reach me.'] },
+      { name: 'contact', slug: 'contact', file: true, type: 'text', size: '1 min read', read: true,
+        body: ['Reach out to me at brendanyran [at] utexas [dot] edu. I am open to a wide range of questions, inquiries, comments, proposals, hellos, thoughts, tangents, stories, recipes, riddles, and bets. But please, no exhortations to liberate Italy from the barbarians.{{Machiavelli, The Prince, chapter 26.}}'] }
     ] };
 
     var $ = function (id) { return document.getElementById(id); };
@@ -123,19 +157,35 @@
       return chain;
     }
 
+    function openable(c) { return c.file && c.slug && (c.type === 'picture' || c.read); }
+
+    // The last slug may name a file (e.g. art/piece-one). Returns { chain, file } or null.
+    function locate(slugs) {
+      var chain = resolve(slugs);
+      if (chain) return { chain: chain, file: null };
+      if (!slugs.length) return null;
+      chain = resolve(slugs.slice(0, -1));
+      if (!chain) return null;
+      var last = slugs[slugs.length - 1];
+      var file = (chain[chain.length - 1].children || []).filter(function (c) { return openable(c) && c.slug === last; })[0];
+      return file ? { chain: chain, file: file } : null;
+    }
+
     function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
     function render() {
       var slugs = parsePath();
-      var chain = resolve(slugs);
-      if (!chain) { slugs = []; chain = [SITE]; history.replaceState({}, '', '#/'); }
+      var loc = locate(slugs);
+      if (!loc) { slugs = []; loc = { chain: [SITE], file: null }; history.replaceState({}, '', '#/'); }
+      var chain = loc.chain, file = loc.file;
       var node = chain[chain.length - 1];
-      var here = slugs.join('/');
+      var folderSlugs = file ? slugs.slice(0, -1) : slugs;
+      var here = folderSlugs.join('/');
 
       // title
-      var name = chain.length > 1 ? node.name : 'Brendan';
+      var name = file ? file.name : chain.length > 1 ? node.name : 'Brendan';
       $('win-title').textContent = name;
-      document.title = chain.length > 1 ? name + ' · Brendan' : 'Brendan';
+      document.title = (file || chain.length > 1) ? name + ' · Brendan' : 'Brendan';
 
       // breadcrumb: every part but the last is a link
       var crumbs = '';
@@ -143,16 +193,23 @@
         var p = slugs.slice(0, i).join('/');
         var label = esc(i === 0 ? 'brendan' : c.name.toLowerCase());
         if (i) crumbs += ' <span>/</span> ';
-        crumbs += i === chain.length - 1
+        crumbs += (i === chain.length - 1 && !file)
           ? '<strong aria-current="page">' + label + '</strong>'
           : '<a href="#/' + p + '" data-path="' + p + '">' + label + '</a>';
       });
+      if (file) crumbs += ' <span>/</span> <strong aria-current="page">' + esc(file.name.toLowerCase()) + '</strong>';
       $('crumbs').innerHTML = crumbs;
 
       // the folder's contents
       var kids = node.children || [], folders = 0, files = 0, grid = '';
       kids.forEach(function (c) {
-        if (c.file) { files++; grid += '<li><span class="item file">' + TYPES[c.type].icon + '<span class="label">' + esc(c.name) + '</span></span></li>'; }
+        if (c.file) {
+          files++;
+          if (openable(c)) {
+            var fp = (here ? here + '/' : '') + c.slug;
+            grid += '<li><a class="item file" href="#/' + fp + '" data-path="' + fp + '">' + TYPES[c.type].icon + '<span class="label">' + esc(c.name) + TYPES[c.type].ext + '</span></a></li>';
+          } else grid += '<li><span class="item file">' + TYPES[c.type].icon + '<span class="label">' + esc(c.name) + TYPES[c.type].ext + '</span></span></li>';
+        }
         else {
           folders++;
           var p = (here ? here + '/' : '') + c.slug;
@@ -163,35 +220,89 @@
 
       var rows = '';
       kids.forEach(function (c) {
-        if (c.file) rows += '<tr><th scope="row"><span class="nm">' + TYPES[c.type].icon + esc(c.name) + '</span></th><td class="type">' + TYPES[c.type].ext + '</td><td class="size">' + esc(c.size || '') + '</td></tr>';
+        if (openable(c)) {
+          var fq = (here ? here + '/' : '') + c.slug;
+          rows += '<tr class="row-link row-file" data-path="' + fq + '"><th scope="row"><a class="nm" href="#/' + fq + '" data-path="' + fq + '">' + TYPES[c.type].icon + esc(c.name) + '</a></th><td class="type">' + TYPES[c.type].ext + '</td><td class="size">' + esc(c.size || '') + '</td></tr>';
+        } else if (c.file) rows += '<tr class="row-file"><th scope="row"><span class="nm">' + TYPES[c.type].icon + esc(c.name) + '</span></th><td class="type">' + TYPES[c.type].ext + '</td><td class="size">' + esc(c.size || '') + '</td></tr>';
         else {
           var p = (here ? here + '/' : '') + c.slug, n = (c.children || []).length;
           rows += '<tr class="row-link" data-path="' + p + '"><th scope="row"><a class="nm" href="#/' + p + '" data-path="' + p + '">' + FOLDER + esc(c.name) + '</a></th><td class="type">Folder</td><td class="size">' + n + (n === 1 ? ' item' : ' items') + '</td></tr>';
         }
       });
       $('list-body').innerHTML = rows;
-      $('grid').hidden = view !== 'icons' || !kids.length;
-      $('list').hidden = view !== 'list' || !kids.length;
+      $('grid').hidden = !!file || view !== 'icons' || !kids.length;
+      $('list').hidden = !!file || view !== 'list' || !kids.length;
+      document.querySelector('.icons').hidden = !!file;
+      $('viewer').hidden = !file || file.type !== 'picture';
+      $('reader').hidden = !file || file.type === 'picture';
+      if (file && file.type !== 'picture') fillReader(file, node, here);
+      if (file && file.type === 'picture') {
+        $('art-title').textContent = file.name;
+        $('art-body').textContent = file.text || '';
+        var img = $('art-img');
+        img.hidden = !file.image; $('art-ph').hidden = !!file.image;
+        if (file.image) { img.src = file.image; img.alt = file.alt || ''; }
+      }
       $('v-icons').setAttribute('aria-pressed', view === 'icons');
       $('v-list').setAttribute('aria-pressed', view === 'list');
-      $('empty').hidden = kids.length > 0;
+      $('empty').hidden = !!file || kids.length > 0;
 
       // status bar
       function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
       var parts = [];
       if (folders) parts.push(plural(folders, 'folder'));
       if (files) parts.push(plural(files, 'file'));
-      $('status-left').textContent = parts.join(', ') || 'Empty';
+      $('status-left').textContent = file ? TYPES[file.type].ext + ' file' : (parts.join(', ') || 'Empty');
       $('status-right').textContent = '/' + here;
 
       // Back goes up one folder; Forward goes back down the trail.
       // The trail is kept while we stay on it, and replaced when we leave it.
       var onTrail = slugs.every(function (s, i) { return trail[i] === s; });
       if (!onTrail || slugs.length > trail.length) trail = slugs.slice();
-      buildTree(slugs);
+      buildTree(folderSlugs);
       $('btn-back').disabled = slugs.length === 0;
       $('btn-fwd').disabled = trail.length <= slugs.length;
     }
+
+    function fillReader(file, folder, here) {
+      $('reader').classList.toggle('plain', file.type === 'text');
+      $('rd-meta').textContent = TYPES[file.type].ext + ' · ' + (file.size || '');
+      $('rd-title').textContent = file.name;
+      // Footnotes: write {{note text}} inside a paragraph; it becomes a numbered note beside it
+      var n = 0;
+      $('rd-body').innerHTML = (file.body || ['']).map(function (t) {
+        var notes = '';
+        var text = esc(t).replace(/\{\{([\s\S]*?)\}\}/g, function (_, note) {
+          n++;
+          notes += '<p class="fn" id="fn' + n + '"><span class="fn-n">' + n + '.</span> ' + note +
+            ' <button type="button" class="fn-back" data-ref="ref' + n + '" aria-label="Back to the text">&crarr;</button></p>';
+          return '<sup class="fn-ref"><button type="button" id="ref' + n + '" data-note="fn' + n + '" aria-label="Note ' + n + '">' + n + '</button></sup>';
+        });
+        return '<div class="rd-row"><p>' + text + '</p>' + (notes ? '<div class="rd-notes">' + notes + '</div>' : '') + '</div>';
+      }).join('');
+      var sibs = (folder.children || []).filter(openable).filter(function (c) { return c.type === file.type; });
+      var i = sibs.indexOf(file), prev = sibs[i - 1], next = sibs[i + 1];
+      function link(c, label) {
+        var p = (here ? here + '/' : '') + c.slug;
+        return '<a href="#/' + p + '" data-path="' + p + '"><span>' + label + '</span>' + esc(c.name) + '</a>';
+      }
+      $('rd-nav').innerHTML = (prev ? link(prev, 'Previous') : '<span></span>') + (next ? link(next, 'Next') : '');
+      $('rd-nav').hidden = !prev && !next;
+      $('reader').scrollTop = 0;
+    }
+
+    // footnote markers and return arrows
+    $('rd-body').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var target = b.dataset.note ? $(b.dataset.note) : $(b.dataset.ref);
+      if (!target) return;
+      if (b.dataset.note) {
+        document.querySelectorAll('.fn.hl').forEach(function (x) { x.classList.remove('hl'); });
+        target.classList.add('hl');
+        target.scrollIntoView({ block: 'nearest' });
+      } else { target.focus(); }
+    });
 
     // ---- Sidebar tree (folders only) ----
     function buildTree(slugs) {
