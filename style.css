@@ -88,3 +88,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .open-button { transition: none; }
 }
+
+/* Longer intro: several paragraphs */
+.intro-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.intro-text .intro {
+  max-width: 52ch;
+  font-size: clamp(17px, 1vw + 12px, 21px);
+  line-height: 1.6;
+}
