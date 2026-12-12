@@ -403,3 +403,22 @@ a.item:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .reader.plain .reader-nav { margin-right: 0; }
 .reader.plain h2, .reader.plain .reader-meta { max-width: none; }
 .reader.plain .reader-body .fn { font-family: var(--font-system); font-size: 12px; line-height: 1.5; }
+
+/* Empty folder: one quiet line, centered in the pane */
+.icons .empty { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 100%; padding: 24px; box-sizing: border-box; }
+
+/* Enlarged reading view: window fills the screen, text steps up */
+#btn-big { display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; }
+#btn-big[hidden] { display: none; }
+#btn-big svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#btn-big[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.explorer-stage .window.big { width: 100%; height: 100%; }
+.window.big .reader-body p { font-size: 21px; line-height: 1.75; }
+.window.big .reader.plain .reader-body p, .window.big .reader.plain .reader-body .rd-row > p { font-size: 16px; }
+.window.big .reader h2 { font-size: 44px; }
+.window.big .reader.plain h2 { font-size: 18px; }
+.window.big .reader-meta { font-size: 13px; }
+.window.big .reader-body .fn { font-size: 16px; }
+.window.big .reader.plain .reader-body .fn { font-size: 13px; }
+.window.big .reader-col { max-width: 1000px; }
+.window.big .reader h2, .window.big .reader-meta { max-width: none; }
