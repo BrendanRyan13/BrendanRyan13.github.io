@@ -60,10 +60,7 @@
         </div>
 
         <article class="viewer" id="viewer" hidden>
-          <figure class="art-frame">
-            <img id="art-img" alt="" hidden>
-            <div class="art-placeholder" id="art-ph">Image goes here</div>
-          </figure>
+          <figure class="art-frame" id="art-frame"></figure>
           <div class="art-text">
             <h2 id="art-title"></h2>
             <p id="art-body"></p>
@@ -109,12 +106,48 @@
       { name: 'Writing', slug: 'writing', children: [
         { name: 'Coursework', slug: 'coursework', children: [] } ] },
       { name: 'Art', slug: 'art', children: [
-        { name: 'Piece one', slug: 'piece-one', file: true, type: 'picture', size: '1 image',
-          image: '', alt: 'Describe the picture for screen readers',
-          text: 'A short paragraph about what this piece means to you goes here. It sits beside the picture, so a few sentences read best.' },
-        { name: 'Piece two', slug: 'piece-two', file: true, type: 'picture', size: '1 image',
-          image: '', alt: 'Describe the picture for screen readers',
-          text: 'Another placeholder paragraph. Replace this with the story of why you collected this piece.' } ] },
+        { name: 'LakePlacid', slug: 'lakeplacid', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/lakeplacid.jpg', alt: 'A watercolor-style poster of a downhill skier in a blue suit and red-and-white helmet, with the words Lake Placid 1980.',
+          title: 'Lake Placid',
+          text: 'This was the Olympic poster for the 1980 Winter Olympics, in which the USA beat the USSR in the Miracle on Ice, which is considered the greatest ice hockey game in history.' },
+        { name: 'Ambush', slug: 'ambush', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/ambush.jpg', alt: 'A print of silhouetted figures with rifles and a horse along a rocky ridge against a pale green sky, with a man in a cowboy hat seen from behind in the foreground.',
+          text: 'I bought this at Austin\'s Blue Genie Art Bazaar, a yearly market. I love the anticipation and story this piece builds, and the color scheme is simply perfect.' },
+        { name: 'O\'Byrnes', slug: 'obyrnes', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/obyrnes.jpg', alt: 'A painting of a green pub front, O\'Byrne\'s Public House, with chalkboard signs on the sidewalk.',
+          text: 'This is a portrait of a bar on Whyte Ave in Edmonton. I had my first beer here, with my dad, at 2pm on New Years Eve in 2024. It was nearly empty, except for a very drunk lady trying to become friends with the few other patrons.' },
+        { name: 'Horizon', slug: 'horizon', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/horizon.jpg', alt: 'A photocopied spread of Nietzsche\'s The Gay Science, pages 180 to 183, with underlined passages and margin notes, including section 125, The madman.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Lilypad', slug: 'lilypad', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/lilypad.jpg', alt: 'A small painting of a green frog lounging on a lily pad, its arms behind its head.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Sailboats', slug: 'sailboats', file: true, type: 'picture', size: '2 images',
+          images: [
+            { src: 'images/art/moonlit-sails.jpg', alt: 'A dark, moody painting of two sailboats on a calm sea under a moon half hidden by clouds.' },
+            { src: 'images/art/sunset-boats.jpg', alt: 'A painting of two sailboats at anchor under a pink and golden sunset sky, with rocks in the lower left.' } ],
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Wheat', slug: 'wheat', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/wheat.jpg', alt: 'A photograph of two weathered wooden barns beside a cut grain field on the prairie, under a pale blue sky.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Plane', slug: 'plane', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/plane.jpg', alt: 'A watercolor of a yellow Royal Canadian Air Force trainer plane, close up on its side with the red maple leaf roundel and the letters RCAF.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Socratic', slug: 'socratic', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/socratic.jpg', alt: 'A photocopied spread of Augustine\'s The City of God against the pagans, pages 314 and 315, Book VIII, chapter 3.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'WestPoint', slug: 'westpoint', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/westpoint.jpg', alt: 'A color lithograph of a river valley with a paddle steamer, wooded hills, and a family in nineteenth-century dress walking on a path.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Barton', slug: 'barton', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/barton.jpg', alt: 'A bright illustration of a red footbridge over a green, tree-lined river with a city skyline behind, and an eye in the ripples in the foreground.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Rocket', slug: 'rocket', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/rocket.jpg', alt: 'A painting of the space shuttle Discovery lifting off in clouds of fire and smoke, with the moon, a comet, a solar system diagram and a technical drawing around it.',
+          text: 'Your paragraph about this piece goes here.' },
+        { name: 'Aston', slug: 'aston', file: true, type: 'picture', size: '1 image',
+          image: 'images/art/aston.jpg', alt: 'An illustration of a green Formula 1 car in motion, seen from behind and to the side, with streaks of speed and a signature in the corner.',
+          text: 'Your paragraph about this piece goes here.' } ] },
       { name: 'readme', slug: 'readme', file: true, type: 'text', size: '1 min read', read: true,
         body: ['Welcome. This is a plain text file, the simplest kind of page here.',
                'Use it for short notes: what this site is, how it is organized, or how to reach me.'] },
@@ -244,11 +277,9 @@
       $('reader').hidden = !file || file.type === 'picture';
       if (file && file.type !== 'picture') fillReader(file, node, here);
       if (file && file.type === 'picture') {
-        $('art-title').textContent = file.name;
+        $('art-title').textContent = file.title || file.name;   // shown title; the file name stays in the folder and address
         $('art-body').textContent = file.text || '';
-        var img = $('art-img');
-        img.hidden = !file.image; $('art-ph').hidden = !!file.image;
-        if (file.image) { img.src = file.image; img.alt = file.alt || ''; }
+        fillArt(file);
       }
       $('v-icons').setAttribute('aria-pressed', view === 'icons');
       $('v-list').setAttribute('aria-pressed', view === 'list');
@@ -269,6 +300,27 @@
       buildTree(folderSlugs);
       $('btn-back').disabled = slugs.length === 0;
       $('btn-fwd').disabled = trail.length <= slugs.length;
+    }
+
+    // Art pages: one image, or several side by side (give `images: [{ src, alt }, ...]`)
+    function fillArt(file) {
+      var imgs = file.images || (file.image ? [{ src: file.image, alt: file.alt }] : []);
+      var frame = $('art-frame'), v = $('viewer');
+      v.classList.toggle('multi', imgs.length > 1);
+      frame.classList.toggle('multi', imgs.length > 1);
+      frame.style.maxWidth = '';
+      if (!imgs.length) { frame.innerHTML = '<div class="art-placeholder">Image goes here</div>'; return; }
+      frame.innerHTML = imgs.map(function (m) { return '<img src="' + esc(m.src) + '" alt="' + esc(m.alt || '').replace(/"/g, '&quot;') + '">'; }).join('');
+      if (imgs.length < 2) return;
+      var els = frame.querySelectorAll('img');
+      function fit() {
+        var sum = 0, ok = true;
+        els.forEach(function (im) { if (im.naturalWidth) sum += im.naturalWidth / im.naturalHeight; else ok = false; });
+        if (!ok) return;
+        els.forEach(function (im) { im.style.flex = (im.naturalWidth / im.naturalHeight) + ' 1 0'; });
+        frame.style.maxWidth = (frame.clientHeight * sum - 56 * (els.length - 1)) + 'px';
+      }
+      els.forEach(function (im) { if (im.complete) fit(); else im.addEventListener('load', fit); });
     }
 
     function fillReader(file, folder, here) {
