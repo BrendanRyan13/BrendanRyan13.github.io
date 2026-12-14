@@ -64,6 +64,11 @@
           <div class="art-text">
             <h2 id="art-title"></h2>
             <p id="art-body"></p>
+            <section class="passage" id="art-passage" hidden>
+              <h3 id="art-passage-label"></h3>
+              <div id="art-passage-body"></div>
+              <p class="passage-credit" id="art-passage-credit"></p>
+            </section>
           </div>
         </article>
 
@@ -118,24 +123,36 @@
           text: 'This is a portrait of a bar on Whyte Ave in Edmonton. I had my first beer here, with my dad, at 2pm on New Years Eve in 2024. It was nearly empty, except for a very drunk lady trying to become friends with the few other patrons.' },
         { name: 'Horizon', slug: 'horizon', file: true, type: 'picture', size: '1 image',
           image: 'images/art/horizon.jpg', alt: 'A photocopied spread of Nietzsche\'s The Gay Science, pages 180 to 183, with underlined passages and margin notes, including section 125, The madman.',
-          text: 'Your paragraph about this piece goes here.' },
+          passage: {
+            label: 'Passage, reproduced',
+            body: ['124. In the horizon of the infinite.\u2014 We have left the land and have embarked. We have burned our bridges behind us\u2014indeed, we have gone farther and destroyed the land behind us. Now, little ship, look out! Beside you is the ocean: to be sure, it does not always roar, and at times it lies spread out like silk and gold and reveries of graciousness. But hours will come when you will realize that it is infinite and that there is nothing more awesome than infinity. Oh, the poor bird that felt free and now strikes the walls of this cage! Woe, when you feel homesick for the land as if it had offered more freedom\u2014and there is no longer any \u201cland.\u201d'],
+            credit: 'From Friedrich Nietzsche, The Gay Science, trans. Walter Kaufmann, Book Three, section 124.' },
+          title: 'Horizon of the Infinite',
+          text: 'My favorite excerpt from my Fall 2025 class on Friedrich Nietzsche. My favorite place to think on this passage is at the cliffs above Black\'s Beach in San Diego.' },
         { name: 'Lilypad', slug: 'lilypad', file: true, type: 'picture', size: '1 image',
           image: 'images/art/lilypad.jpg', alt: 'A small painting of a green frog lounging on a lily pad, its arms behind its head.',
-          text: 'Your paragraph about this piece goes here.' },
+          text: 'I like frogs, and I was given a frog postcard. It had to go on my wall. Besides, I one day hope to reach the level of relaxation he seems to have.' },
         { name: 'Sailboats', slug: 'sailboats', file: true, type: 'picture', size: '2 images',
           images: [
             { src: 'images/art/moonlit-sails.jpg', alt: 'A dark, moody painting of two sailboats on a calm sea under a moon half hidden by clouds.' },
             { src: 'images/art/sunset-boats.jpg', alt: 'A painting of two sailboats at anchor under a pink and golden sunset sky, with rocks in the lower left.' } ],
-          text: 'Your paragraph about this piece goes here.' },
+          text: 'Given to me by my girlfriend after she took a trip to Santa Barbara. They were painted by a local cashier, and sold in her free time.' },
         { name: 'Wheat', slug: 'wheat', file: true, type: 'picture', size: '1 image',
           image: 'images/art/wheat.jpg', alt: 'A photograph of two weathered wooden barns beside a cut grain field on the prairie, under a pale blue sky.',
-          text: 'Your paragraph about this piece goes here.' },
+          title: 'Rural Alberta Wheat Fields',
+          text: 'Alberta, the province in Canada i was born in, is filled with endless, rolling wheat fields like this one. I have vivid memories of being stuck in a car on road trips, and feeling lost in an ocean of wheat as we drove towards the Rockies.' },
         { name: 'Plane', slug: 'plane', file: true, type: 'picture', size: '1 image',
           image: 'images/art/plane.jpg', alt: 'A watercolor of a yellow Royal Canadian Air Force trainer plane, close up on its side with the red maple leaf roundel and the letters RCAF.',
-          text: 'Your paragraph about this piece goes here.' },
+          title: 'RCAF Plane',
+          text: 'I gave a matching postcard of this poster to a friend of mine as he started out at the US Air Force Academy.' },
         { name: 'Socratic', slug: 'socratic', file: true, type: 'picture', size: '1 image',
           image: 'images/art/socratic.jpg', alt: 'A photocopied spread of Augustine\'s The City of God against the pagans, pages 314 and 315, Book VIII, chapter 3.',
-          text: 'Your paragraph about this piece goes here.' },
+          passage: {
+            label: 'Passage, reproduced',
+            body: ['It is at any rate well known that, with a wonderful grace of argument and the most acute wit, he would hound and pursue the folly of ignorant men who thought that they possessed some knowledge.', 'He would do this precisely in relation to those moral questions to which he seemed to have devoted his whole mind. And he would do so either by confessing ignorance or concealing his own knowledge. It was in this way that he stirred up the hostility as a result of which he was falsely accused, condemned and sentenced to death.'],
+            credit: 'From Augustine, The City of God against the Pagans, trans. R.W. Dyson, Book VIII, chapter 3.' },
+          title: 'On the Socratic Teaching',
+          text: 'My favorite excerpt from my Spring 2026 class on Plato\'s Republic and Augustine\'s City of God. This passage united the two works, and I wrote an essay centered around this section (see Writing -> Coursework).' },
         { name: 'WestPoint', slug: 'westpoint', file: true, type: 'picture', size: '1 image',
           image: 'images/art/westpoint.jpg', alt: 'A color lithograph of a river valley with a paddle steamer, wooded hills, and a family in nineteenth-century dress walking on a path.',
           text: 'Your paragraph about this piece goes here.' },
@@ -280,6 +297,13 @@
         $('art-title').textContent = file.title || file.name;   // shown title; the file name stays in the folder and address
         $('art-body').textContent = file.text || '';
         fillArt(file);
+        var ps = file.passage;
+        $('art-passage').hidden = !ps;
+        if (ps) {
+          $('art-passage-label').textContent = ps.label;
+          $('art-passage-body').innerHTML = ps.body.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
+          $('art-passage-credit').textContent = ps.credit || '';
+        }
       }
       $('v-icons').setAttribute('aria-pressed', view === 'icons');
       $('v-list').setAttribute('aria-pressed', view === 'list');
