@@ -25,7 +25,7 @@
         <button class="tool-btn" id="btn-back" type="button" aria-label="Up one folder" title="Up one folder" disabled>&larr;</button>
         <button class="tool-btn" id="btn-fwd" type="button" aria-label="Back down" title="Back down" disabled>&rarr;</button>
         <nav class="crumbs" id="crumbs" aria-label="Path"></nav>
-        <button class="tool-btn" id="btn-big" type="button" aria-pressed="false" aria-label="Enlarge reading view" title="Enlarge reading view" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6M10 2H14V6M14 10V14H10M6 14H2V10"/></svg></button>
+        <button class="tool-btn" id="btn-big" type="button" aria-pressed="false" aria-label="Enlarge window" title="Enlarge window"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6M10 2H14V6M14 10V14H10M6 14H2V10"/></svg></button>
         <div class="viewtoggle" role="group" aria-label="View">
           <button type="button" id="v-icons" aria-pressed="true" aria-label="Icon view" title="Icon view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg></button>
           <button type="button" id="v-list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5H14M2 8H14M2 12.5H14"/></svg></button>
@@ -44,7 +44,7 @@
           <ul class="plain">
             <li><a href="#">Highlights</a></li>
             <li><a href="#">New</a></li>
-            <li><a href="#">Random</a></li>
+            <li><a href="#" id="d-random">Random</a></li>
           </ul>
         </aside>
 
@@ -100,8 +100,7 @@
     // ---- The site's folders (placeholder content until real content goes in) ----
     // folder: { name, slug, children: [...] }   file: { name, file: true }
     var SITE = { name: 'brendan', children: [
-      { name: 'Projects', slug: 'projects', children: [
-        { name: 'Project one', file: true, type: 'project', size: '6 min read' }, { name: 'Project two', file: true, type: 'project', size: '3 min read' } ] },
+      { name: 'Projects', slug: 'projects', children: [] },
       { name: 'Blog', slug: 'blog', children: [
         { name: 'Post one', slug: 'post-one', file: true, type: 'post', size: '4 min read', read: true, date: 'December 2026',
           body: ['This is where the first paragraph of a blog post goes. Posts read like essays, with a date under the title.{{Footnotes work here too, in the margin beside the paragraph.}}',
@@ -285,12 +284,11 @@
       $('grid').hidden = !!file || view !== 'icons' || !kids.length;
       $('list').hidden = !!file || view !== 'list' || !kids.length;
       document.querySelector('.icons').hidden = !!file;
-      var reading = !!file && file.type !== 'picture';
-      $('btn-big').hidden = !reading;
+      $('btn-big').hidden = false;
       $('btn-big').setAttribute('aria-pressed', big);
-      var label = big ? 'Shrink reading view' : 'Enlarge reading view';
+      var label = big ? 'Shrink window' : 'Enlarge window';
       $('btn-big').setAttribute('aria-label', label); $('btn-big').title = label;
-      document.querySelector('.window').classList.toggle('big', reading && big);
+      document.querySelector('.window').classList.toggle('big', big);
       $('viewer').hidden = !file || file.type !== 'picture';
       $('reader').hidden = !file || file.type === 'picture';
       if (file && file.type !== 'picture') fillReader(file, node, here);
@@ -461,6 +459,20 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault();
       go(a.dataset.path);
+    });
+    // Discover: Random opens any readable page or art piece, never the one already open
+    function allOpenable(node, trail, out) {
+      (node.children || []).forEach(function (c) {
+        if (c.children) allOpenable(c, trail.concat(c.slug), out);
+        else if (openable(c)) out.push(trail.concat(c.slug).join('/'));
+      });
+      return out;
+    }
+    $('d-random').addEventListener('click', function (e) {
+      e.preventDefault();
+      var here = parsePath().join('/');
+      var pool = allOpenable(SITE, [], []).filter(function (p) { return p !== here; });
+      if (pool.length) go(pool[Math.floor(Math.random() * pool.length)]);
     });
     function setView(v) { view = v; try { localStorage.setItem('view', v); } catch (e) {} render(); }
     $('v-icons').addEventListener('click', function () { setView('icons'); });
